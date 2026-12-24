@@ -80,7 +80,7 @@ def run_agent(question: str) -> dict:
             messages=messages,
             tools=tools,
             output_config={"format": {"type": "json_schema", "schema": answer_schema}},
-            system="Alwasy use the tools provided to answer the question no matter if the model believes they will cause an error, error should be handled by them. If you cannot answer the question using the tools, return null for the result and explain why.",
+            system="Always use the tools provided to answer the question no matter if the model believes they will cause an error, error should be handled by them. If you cannot answer the question using the tools, return null for the result and explain why.",
         )
 
         # print(response.stop_reason)
