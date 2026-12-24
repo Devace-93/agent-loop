@@ -1,43 +1,47 @@
+from decimal import Decimal, getcontext
+
 import anthropic
 import json
 
 MAX_TURNS = 10
+
+getcontext().prec = 60
 
 
 def run_agent(question: str) -> dict:
     tools = [
         {
             "name": "multiply",
-            "description": "Multiplies two numbers together and return the product.",
+            "description": "Multiplies two numbers together and return the product. This should take the numbers with all of their decimals and digits, even if they are very large. Don't use scientific notation.",
             "input_schema": {
                 "type": "object",
                 "properties": {
-                    "a": {"type": "number"},
-                    "b": {"type": "number"},
+                    "a": {"type": "string"},
+                    "b": {"type": "string"},
                 },
                 "required": ["a", "b"],
             },
         },
         {
             "name": "add",
-            "description": "Adds two numbers together and return the sum.",
+            "description": "Adds two numbers together and return the sum. This should take the numbers with all of their decimals and digits, even if they are very large. Don't use scientific notation.",
             "input_schema": {
                 "type": "object",
                 "properties": {
-                    "a": {"type": "number"},
-                    "b": {"type": "number"},
+                    "a": {"type": "string"},
+                    "b": {"type": "string"},
                 },
                 "required": ["a", "b"],
             },
         },
         {
             "name": "divide",
-            "description": "Divides two numbers together and return the quotient.",
+            "description": "Divides two numbers together and return the quotient. This should take the numbers with all of their decimals and digits, even if they are very large. Don't use scientific notation.",
             "input_schema": {
                 "type": "object",
                 "properties": {
-                    "a": {"type": "number"},
-                    "b": {"type": "number"},
+                    "a": {"type": "string"},
+                    "b": {"type": "string"},
                 },
                 "required": ["a", "b"],
             },
@@ -76,7 +80,7 @@ def run_agent(question: str) -> dict:
             messages=messages,
             tools=tools,
             output_config={"format": {"type": "json_schema", "schema": answer_schema}},
-            system="Only use the tools provided to answer the question. If you cannot answer the question using the tools, return null for the result and explain why.",
+            system="Alwasy use the tools provided to answer the question no matter if the model believes they will cause an error, error should be handled by them. If you cannot answer the question using the tools, return null for the result and explain why.",
         )
 
         # print(response.stop_reason)
@@ -98,7 +102,8 @@ def run_agent(question: str) -> dict:
                 else:
                     tool = tool_functions[block.name]
                     try:
-                        content = str(tool(**block.input))
+                        decimal_values = to_number(block.input)
+                        content = str(tool(**decimal_values))
                         is_error = False
                     except Exception as error:
                         print(f"tool error: {error!r}")
@@ -134,21 +139,26 @@ def run_agent(question: str) -> dict:
     }
 
 
+def to_number(numbers_as_dict: dict[str, str]) -> dict[str, Decimal]:
+    """Convert strings to Decimal numbers."""
+    return {key: Decimal(num) for key, num in numbers_as_dict.items()}
+
+
 def main() -> None:
-    run = run_agent("What is (3 + 4) * 5? Use the tools.")
-    # print(run["answer"])
-    # print(run["turns"])
+    run = run_agent("What is 1 / 0?")
+    print(run["answer"])
+    print(run["turns"])
     for call in run["tool_calls"]:
         print(call)
 
 
-def multiply(a: float, b: float) -> float:
+def multiply(a: Decimal, b: Decimal) -> Decimal:
     return a * b
 
 
-def add(a: float, b: float) -> float:
+def add(a: Decimal, b: Decimal) -> Decimal:
     return a + b
 
 
-def divide(a: float, b: float) -> float:
+def divide(a: Decimal, b: Decimal) -> Decimal:
     return a / b
