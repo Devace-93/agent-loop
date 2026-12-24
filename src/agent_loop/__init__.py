@@ -5,7 +5,7 @@ import json
 
 MAX_TURNS = 10
 
-getcontext().prec = 60
+getcontext().prec = 120
 
 
 def run_agent(question: str) -> dict:
@@ -52,7 +52,7 @@ def run_agent(question: str) -> dict:
     answer_schema = {
         "type": "object",
         "properties": {
-            "result": {"type": ["number", "null"]},
+            "result": {"type": ["string", "null"]},
             "explanation": {"type": "string"},
         },
         "required": ["result", "explanation"],
@@ -145,7 +145,7 @@ def to_number(numbers_as_dict: dict[str, str]) -> dict[str, Decimal]:
 
 
 def main() -> None:
-    run = run_agent("What is 1 / 0?")
+    run = run_agent("What is (1 / 3) * 3?")
     print(run["answer"])
     print(run["turns"])
     for call in run["tool_calls"]:
