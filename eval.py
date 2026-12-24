@@ -9,7 +9,7 @@ def matches(result, expected) -> bool:
     return Decimal(str(result)) == expected
 
 
-with localcontext(prec=60):
+with localcontext(prec=120):
     CASES = [
         {
             "id": "chain-small",
@@ -22,6 +22,18 @@ with localcontext(prec=60):
             "question": "What is 1 / 0?",
             "expected": None,
             "needed_tools_count": 1,
+        },
+        {
+            "id": "division-repeating-decimal",
+            "question": "What is 1 / 3?",
+            "expected": Decimal("1") / Decimal("3"),
+            "needed_tools_count": 1,
+        },
+        {
+            "id": "repeating-decimal-round-trip",
+            "question": "What is (1 / 3) * 3?",
+            "expected": Decimal("1"),
+            "needed_tools_count": 2,
         },
         {
             "id": "tool-not-found",
@@ -40,6 +52,15 @@ with localcontext(prec=60):
             "question": "What is 12345678901234567890 * 98765432109876543210?",
             "expected": Decimal("12345678901234567890")
             * Decimal("98765432109876543210"),
+            "needed_tools_count": 1,
+        },
+        {
+            "id": "60-digits-numbers",
+            "question": "What is 123456789012345678901234567890123456789012345678901234567890 * 987654321098765432109876543210987654321098765432109876543210?",
+            "expected": Decimal(
+                "123456789012345678901234567890123456789012345678901234567890"
+            )
+            * Decimal("987654321098765432109876543210987654321098765432109876543210"),
             "needed_tools_count": 1,
         },
         {
